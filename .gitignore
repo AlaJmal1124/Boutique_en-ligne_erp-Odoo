@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+
+.env
+.env.*
+
+lancer_boutique.bat
+lancer_boutique.ps1
+.github/modernize/.runtime/agent-hooks/telemetrySender.path

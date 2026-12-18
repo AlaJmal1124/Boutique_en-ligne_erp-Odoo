@@ -1,0 +1,16 @@
+.o_boutique_chatbot_popover {
+    position: fixed;
+    top: 52px;
+    right: 16px;
+    width: 370px;
+    max-width: calc(100vw - 24px);
+    z-index: 1050;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.o_boutique_chatbot_body {
+    height: 320px;
+    overflow-y: auto;
+    background-color: #f8fafc;
+}

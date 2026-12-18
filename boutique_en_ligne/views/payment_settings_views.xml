@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_boutique_payment" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.boutique.payment</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Boutique en ligne" string="Boutique en ligne"
+                     name="boutique_en_ligne" groups="base.group_system">
+                    <block title="Paiement manuel des avances" name="boutique_manual_payment">
+                        <div class="text-muted">
+                            Les commandes sont enregistrées dans Odoo avec l’avance en attente. L’administrateur contacte le client,
+                            vérifie la réception de l’avance, puis clique sur « Confirmer l’avance reçue » dans la commande.
+                        </div>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

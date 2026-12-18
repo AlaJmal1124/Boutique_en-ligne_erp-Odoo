@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Catégories Demo -->
+    <record id="categorie_electronique" model="boutique.categorie">
+        <field name="name">Électronique</field>
+        <field name="description">Appareils et gadgets électroniques</field>
+    </record>
+
+    <record id="categorie_mode" model="boutique.categorie">
+        <field name="name">Mode &amp; Accessoires</field>
+        <field name="description">Vêtements et accessoires tendance</field>
+    </record>
+
+    <!-- Étiquettes Demo -->
+    <record id="etiquette_nouveau" model="boutique.etiquette">
+        <field name="name">Nouveau</field>
+        <field name="color">2</field>
+    </record>
+
+    <record id="etiquette_promo" model="boutique.etiquette">
+        <field name="name">Promotion</field>
+        <field name="color">1</field>
+    </record>
+
+    <!-- Produits Demo -->
+    <record id="produit_smartphone" model="boutique.produit">
+        <field name="name">Smartphone Galaxy Z</field>
+        <field name="categorie_id" ref="categorie_electronique"/>
+        <field name="prix_unitaire">1250.000</field>
+        <field name="stock">15</field>
+        <field name="seuil_alerte">3</field>
+        <field name="etiquette_ids" eval="[(6, 0, [ref('etiquette_nouveau')])]"/>
+        <field name="description">Smartphone haute performance avec écran AMOLED.</field>
+    </record>
+
+    <record id="produit_ecouteurs" model="boutique.produit">
+        <field name="name">Écouteurs Bluetooth Pro</field>
+        <field name="categorie_id" ref="categorie_electronique"/>
+        <field name="prix_unitaire">180.000</field>
+        <field name="stock">4</field>
+        <field name="seuil_alerte">5</field>
+        <field name="etiquette_ids" eval="[(6, 0, [ref('etiquette_promo')])]"/>
+        <field name="description">Écouteurs sans fil à réduction de bruit active.</field>
+    </record>
+
+    <record id="produit_montre" model="boutique.produit">
+        <field name="name">Montre connectée Sport</field>
+        <field name="categorie_id" ref="categorie_mode"/>
+        <field name="prix_unitaire">299.000</field>
+        <field name="stock">0</field>
+        <field name="seuil_alerte">2</field>
+        <field name="description">Montre intelligente avec suivi cardiaque et GPS.</field>
+    </record>
+
+    <!-- Client Demo -->
+    <record id="partner_demo_1" model="res.partner">
+        <field name="name">Karim Ben Salem</field>
+        <field name="email">karim.bensalem@example.com</field>
+        <field name="phone">+216 98 123 456</field>
+        <field name="city">Sfax</field>
+    </record>
+
+    <record id="client_demo_1" model="boutique.client">
+        <field name="partner_id" ref="partner_demo_1"/>
+    </record>
+
+    <!-- Commande Demo -->
+    <record id="commande_demo_1" model="boutique.commande">
+        <field name="client_id" ref="client_demo_1"/>
+        <field name="mode_paiement">carte</field>
+        <field name="note">Livraison express demandée.</field>
+    </record>
+
+    <record id="commande_ligne_demo_1" model="boutique.commande.ligne">
+        <field name="commande_id" ref="commande_demo_1"/>
+        <field name="produit_id" ref="produit_smartphone"/>
+        <field name="quantite">1</field>
+        <field name="remise">5.0</field>
+    </record>
+</odoo>

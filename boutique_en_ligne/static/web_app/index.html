@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique en Ligne — Application Web Connectée à Odoo 20</title>
+    <link rel="stylesheet" href="./styles.css?v=4">
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="container nav-inner">
+            <div class="brand">
+                <div class="brand-icon">🛍️</div>
+                <div>
+                    <span class="brand-title">Boutique en Ligne</span>
+                    <span class="brand-sub">Connectée en direct à Odoo 20 API</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div id="api-status-pill" class="status-pill status-loading" title="Statut de la connexion API Odoo">
+                    <span class="status-dot"></span>
+                    <span id="api-status-text">Connexion Odoo...</span>
+                </div>
+
+                <button id="btn-open-dashboard" class="btn btn-ghost" type="button">
+                    📊 Dashboard
+                </button>
+
+                <button id="btn-open-track" class="btn btn-ghost" type="button">
+                    📦 Suivi Commande
+                </button>
+
+                <button id="btn-open-api" class="btn btn-ghost" type="button">
+                    ⚡ Logs API
+                </button>
+
+                <a id="link-odoo-admin" href="/boutique/start" class="btn btn-outline" target="_blank" rel="noopener">
+                    ⚙️ Back-Office Odoo
+                </a>
+
+                <button id="btn-open-cart" class="btn btn-primary cart-btn" type="button">
+                    🛒 Panier
+                    <span id="cart-count" class="cart-badge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Filters -->
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <span class="hero-tag">ERP Odoo 20 • REST / JSON API</span>
+                <h1>Découvrez notre catalogue en temps réel</h1>
+                <p>Chaque produit, stock, tarif et commande est synchronisé instantanément avec votre base de données Odoo.</p>
+            </div>
+
+            <div class="search-bar-card">
+                <div class="search-input-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input id="search-input" type="search" placeholder="Rechercher un produit, une référence (PRD/...), une description...">
+                </div>
+
+                <div class="filter-controls">
+                    <select id="stock-filter" aria-label="Filtrer par stock">
+                        <option value="">Tous les stocks</option>
+                        <option value="disponible">Disponible</option>
+                        <option value="faible">Stock faible</option>
+                        <option value="rupture">En rupture</option>
+                    </select>
+
+                    <select id="sort-select" aria-label="Trier les produits">
+                        <option value="name">Tri : Nom (A-Z)</option>
+                        <option value="prix_asc">Prix croissant</option>
+                        <option value="prix_desc">Prix décroissant</option>
+                        <option value="newest">Plus récents</option>
+                    </select>
+
+                    <button id="btn-refresh" class="btn btn-outline" type="button" title="Rafraîchir depuis Odoo">
+                        ↻ Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="category-pills" class="category-pills">
+                <button class="pill active" data-cat="">Toutes les catégories</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Catalog -->
+    <main class="container main-content">
+        <div class="catalog-header">
+            <h2 id="catalog-title">Catalogue Produits</h2>
+            <span id="catalog-count" class="muted">Chargement...</span>
+        </div>
+
+        <div id="product-grid" class="product-grid">
+            <!-- Rempli dynamiquement par app.js via /api/boutique/produits -->
+        </div>
+    </main>
+
+    <!-- Product Details Modal -->
+    <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="product-detail-title">
+        <div class="modal-card product-detail-card">
+            <div class="product-detail-header">
+                <span>✨ Détails du produit</span>
+                <button id="btn-close-product" class="icon-close" type="button" aria-label="Fermer">✕</button>
+            </div>
+            <div id="product-detail-content" class="product-detail-body"></div>
+        </div>
+    </div>
+
+    <!-- Cart Slide-Over Drawer -->
+    <div id="cart-overlay" class="overlay hidden"></div>
+    <aside id="cart-drawer" class="drawer hidden" aria-label="Panier">
+        <div class="drawer-header">
+            <h3>🛒 Votre Panier</h3>
+            <button id="btn-close-cart" class="icon-close" type="button" aria-label="Fermer">✕</button>
+        </div>
+
+        <div id="cart-items" class="drawer-body">
+            <!-- Articles du panier -->
+        </div>
+
+        <div class="drawer-footer">
+            <div class="totals-box">
+                <div class="total-row"><span>Sous-total HT</span><strong id="total-ht">0.000 TND</strong></div>
+                <div class="total-row"><span>TVA (19%)</span><span id="total-tva">0.000 TND</span></div>
+                <div class="total-row grand-total"><span>Total TTC</span><strong id="total-ttc">0.000 TND</strong></div>
+            </div>
+
+            <form id="checkout-form" class="checkout-form">
+                <h4>Finaliser la commande dans Odoo</h4>
+                <div class="form-grid">
+                    <input id="client-name" type="text" placeholder="Nom complet *" required>
+                    <input id="client-email" type="email" placeholder="Email *" required>
+                    <input id="client-phone" type="tel" placeholder="Téléphone *" required>
+                    <input id="client-city" type="text" placeholder="Ville (ex: Sfax) *" required>
+                </div>
+                <input id="client-street" type="text" placeholder="Adresse de livraison *" required>
+                <label for="advance-payment-amount">Montant de l’avance à régler (TND) *</label>
+                <input id="advance-payment-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="Montant de l'avance" required>
+                <p class="payment-help">Après l’envoi, un administrateur vous contactera pour organiser le règlement de l’avance. La commande restera en attente jusqu’à sa vérification dans Odoo.</p>
+                <p id="balance-summary" class="payment-help">Le solde sera calculé après saisie de l’avance.</p>
+                <label for="balance-payment-mode">Mode prévu pour le solde à la livraison *</label>
+                <select id="balance-payment-mode" required>
+                    <option value="especes">💵 Espèces à la livraison</option>
+                    <option value="virement">🏦 Virement bancaire</option>
+                    <option value="carte_tpe">💳 Carte via terminal à la livraison</option>
+                    <option value="autre">Autre mode</option>
+                </select>
+                <input id="balance-payment-details" class="hidden" type="text" placeholder="Précisez le mode de paiement *">
+                <textarea id="order-note" rows="2" placeholder="Instructions de livraison *" required></textarea>
+                <button id="btn-submit-order" type="submit" class="btn btn-primary btn-block">
+                    Enregistrer la commande
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Dashboard Modal -->
+    <div id="dashboard-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card modal-xl">
+            <div class="modal-header">
+                <h3>📊 Tableau de Bord — Temps Réel Odoo</h3>
+                <div class="dash-header-actions">
+                    <button id="btn-refresh-dashboard" class="btn btn-outline btn-sm" type="button">↻ Actualiser</button>
+                    <button id="btn-close-dashboard" class="icon-close" type="button" aria-label="Fermer">✕</button>
+                </div>
+            </div>
+            <div id="dashboard-body" class="modal-body">
+                <p class="muted">Chargement des statistiques Odoo...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Tracking & Confirmation Modal -->
+    <div id="track-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📦 Suivi &amp; Détail de Commande</h3>
+                <button id="btn-close-track" class="icon-close" type="button">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="track-form" class="track-search">
+                    <input id="track-input" type="text" placeholder="ID de suivi (ex: TRK-2026-00006), N° commande ou ID" required>
+                    <button class="btn btn-primary" type="submit">Rechercher</button>
+                </form>
+                <div id="track-result" class="track-result">
+                    <p class="muted">Entrez un numéro de commande pour consulter son statut en direct depuis Odoo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Explorer Modal -->
+    <div id="api-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h3>⚡ Consommation des API Odoo en direct</h3>
+                <button id="btn-close-api" class="icon-close" type="button">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="api-config">
+                    <label for="api-base-input">Serveur Odoo API :</label>
+                    <input id="api-base-input" type="url" placeholder="http://localhost:8070">
+                    <button id="btn-save-api" class="btn btn-outline" type="button">Tester &amp; Appliquer</button>
+                </div>
+                <p class="muted small">Historique des appels REST/JSON effectués par l'application web :</p>
+                <div id="api-logs" class="api-logs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Floating Chatbot Widget -->
+    <button id="chatbot-fab" class="chatbot-fab" type="button" title="Ouvrir l'assistant Boutique">
+        💬 <span>Assistant</span>
+    </button>
+
+    <section id="chatbot-panel" class="chatbot-panel hidden" aria-label="Assistant Boutique">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <span class="chatbot-avatar">🤖</span>
+                <div>
+                    <strong>Assistant Boutique</strong>
+                    <span class="chatbot-sub">Connecté en direct à Odoo 20</span>
+                </div>
+            </div>
+            <button id="btn-close-chatbot" class="icon-close chatbot-close" type="button" aria-label="Fermer">✕</button>
+        </div>
+
+        <div id="chatbot-messages" class="chatbot-messages"></div>
+
+        <div id="chatbot-suggestions" class="chatbot-suggestions"></div>
+
+        <form id="chatbot-form" class="chatbot-form">
+            <input id="chatbot-input" type="text" placeholder="Ex: mon budget est 500 TND, smartphone, CMD/..." autocomplete="off" required>
+            <button class="btn btn-primary" type="submit">Envoyer</button>
+        </form>
+    </section>
+
+    <script src="./odoo_api.js?v=2"></script>
+    <script src="./app.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== Commande Kanban View (Pipeline Board) ==================== -->
+    <record id="view_boutique_commande_kanban" model="ir.ui.view">
+        <field name="name">boutique.commande.kanban</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="date_commande"/>
+                <field name="mode_paiement"/>
+                <field name="nb_articles"/>
+                <field name="montant_ttc"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record p-3 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong class="fs-6 text-primary"><field name="name"/></strong>
+                                <field name="state" widget="badge" decoration-info="state == 'panier'" decoration-warning="state == 'valide'" decoration-success="state in ('paye', 'livre')" decoration-muted="state == 'annule'"/>
+                            </div>
+                            <div class="mb-2">
+                                <i class="fa fa-user me-1 text-muted"/><strong class="text-dark"><field name="client_id"/></strong>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted small mb-2">
+                                <span><i class="fa fa-calendar me-1"/><field name="date_commande" widget="date"/></span>
+                                <span><field name="nb_articles"/> article(s)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 mt-auto border-top">
+                                <span class="badge text-bg-light border text-muted">
+                                    <field name="mode_paiement"/>
+                                </span>
+                                <span class="fs-5 fw-bold text-success">
+                                    <field name="montant_ttc"/> TND
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ==================== Commande List View ==================== -->
+    <record id="view_boutique_commande_list" model="ir.ui.view">
+        <field name="name">boutique.commande.list</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <list string="Commandes" sample="1" decoration-info="state == 'panier'" decoration-warning="state == 'valide'" decoration-success="state in ('paye', 'livre')" decoration-muted="state == 'annule'">
+                <field name="name" class="fw-bold"/>
+                <field name="code_suivi" class="fw-bold text-primary" optional="show"/>
+                <field name="client_id" class="fw-bold"/>
+                <field name="date_commande"/>
+                <field name="mode_paiement" widget="badge" optional="show"/>
+                <field name="nb_articles" class="text-center" optional="show"/>
+                <field name="montant_ht" widget="monetary" sum="Total HT" optional="show"/>
+                <field name="montant_tva" widget="monetary" optional="hide"/>
+                <field name="montant_ttc" widget="monetary" sum="Total TTC" class="fw-bold text-success"/>
+                <field name="date_paiement" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'panier'" decoration-warning="state == 'valide'" decoration-success="state in ('paye', 'livre')" decoration-muted="state == 'annule'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== Ligne de Commande Standalone List View ==================== -->
+    <record id="view_boutique_commande_ligne_list" model="ir.ui.view">
+        <field name="name">boutique.commande.ligne.list</field>
+        <field name="model">boutique.commande.ligne</field>
+        <field name="arch" type="xml">
+            <list string="Lignes de Vente" create="false" sample="1">
+                <field name="commande_id" class="fw-bold"/>
+                <field name="produit_id"/>
+                <field name="prix_unitaire" widget="monetary"/>
+                <field name="quantite"/>
+                <field name="remise"/>
+                <field name="sous_total" widget="monetary" class="fw-bold text-success"/>
+                <field name="state" widget="badge" decoration-info="state == 'panier'" decoration-warning="state == 'valide'" decoration-success="state in ('paye', 'livre')" decoration-muted="state == 'annule'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== Commande Form View ==================== -->
+    <record id="view_boutique_commande_form" model="ir.ui.view">
+        <field name="name">boutique.commande.form</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <form string="Commande Client">
+                <header>
+                    <button name="action_valider" string="Valider le panier" type="object" class="btn-primary" invisible="state != 'panier'"/>
+                    <button name="action_confirmer_avance_manuellement" string="Confirmer l'avance reçue" type="object" class="btn-primary" groups="base.group_system" invisible="state != 'valide' or etat_paiement_avance != 'en_attente' or montant_avance_demande &lt;= 0"/>
+                    <button name="action_payer" string="Enregistrer le solde" type="object" class="btn-primary" groups="base.group_system" invisible="state not in ('valide', 'livre') or montant_restant &lt;= 0"/>
+                    <button name="action_livrer" string="Confirmer la livraison" type="object" class="btn-success" groups="base.group_system" invisible="state != 'paye' and not (state == 'valide' and etat_paiement_avance == 'paye')"/>
+                    <button name="action_remettre_panier" string="Remettre en panier" type="object" class="btn-secondary" groups="base.group_system" invisible="state != 'annule'"/>
+                    <button name="action_annuler" string="Annuler la commande" type="object" class="btn-outline-danger" groups="base.group_system" invisible="state in ('livre', 'annule')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="panier,valide,paye,livre"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Validé" bg_color="text-bg-warning" invisible="state != 'valide'"/>
+                    <widget name="web_ribbon" title="Payé" bg_color="text-bg-info" invisible="state != 'paye'"/>
+                    <widget name="web_ribbon" title="Livré" bg_color="text-bg-success" invisible="state != 'livre'"/>
+                    <widget name="web_ribbon" title="Annulé" bg_color="text-bg-danger" invisible="state != 'annule'"/>
+
+                    <div class="oe_title">
+                        <span class="o_form_label text-muted">Commande de vente</span>
+                        <h1><field name="name" class="text-primary"/></h1>
+                    </div>
+
+                    <group>
+                        <group name="client_info" string="Informations Commande">
+                            <field name="code_suivi" widget="CopyClipboardChar" readonly="1"/>
+                            <field name="client_id" readonly="state != 'panier'" placeholder="Sélectionnez un client..."/>
+                            <field name="date_commande" readonly="state != 'panier'"/>
+                            <field name="nb_articles" readonly="1"/>
+                        </group>
+                        <group name="paiement_info" string="Règlement &amp; Société">
+                            <field name="mode_paiement" groups="base.group_system" readonly="1"/>
+                            <field name="mode_paiement_solde" groups="base.group_system" readonly="state in ('paye', 'annule')"/>
+                            <field name="mode_paiement_solde_details" groups="base.group_system" invisible="mode_paiement_solde != 'autre'" readonly="state in ('paye', 'annule')"/>
+                            <field name="etat_paiement_avance" groups="base.group_system" readonly="1"/>
+                            <field name="konnect_payment_ref" groups="base.group_system" readonly="1" invisible="not konnect_payment_ref"/>
+                            <field name="montant_avance_demande" groups="base.group_system" readonly="1"/>
+                            <field name="montant_avance_paye" groups="base.group_system" readonly="1"/>
+                            <field name="montant_solde_paye" groups="base.group_system" readonly="1"/>
+                            <field name="montant_paye" groups="base.group_system" readonly="1"/>
+                            <field name="montant_restant" groups="base.group_system" readonly="1"/>
+                            <field name="montant_solde_prevu" groups="base.group_system" readonly="1"/>
+                            <field name="date_avance_paiement" groups="base.group_system" readonly="1"/>
+                            <field name="date_solde_paiement" groups="base.group_system" readonly="1"/>
+                            <field name="date_paiement" groups="base.group_system" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Articles Commandés" name="lignes">
+                            <field name="ligne_ids" readonly="state != 'panier'">
+                                <list string="Lignes de commande" editable="bottom">
+                                    <field name="produit_id" placeholder="Choisir un produit..."/>
+                                    <field name="prix_unitaire" widget="monetary"/>
+                                    <field name="quantite"/>
+                                    <field name="remise"/>
+                                    <field name="sous_total" widget="monetary" class="fw-bold text-success"/>
+                                </list>
+                            </field>
+                            
+                            <div class="row justify-content-end mt-3">
+                                <div class="col-md-5">
+                                    <table class="table table-sm border-0">
+                                        <tr>
+                                            <td class="text-muted">Montant HT :</td>
+                                            <td class="text-end fw-bold"><field name="montant_ht" widget="monetary"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted">TVA (<field name="taux_tva" class="oe_inline"/> %) :</td>
+                                            <td class="text-end"><field name="montant_tva" widget="monetary"/></td>
+                                        </tr>
+                                        <tr class="border-top border-2">
+                                            <td class="fs-5 fw-bold text-dark">Total TTC :</td>
+                                            <td class="text-end fs-4 fw-bold text-success"><field name="montant_ttc" widget="monetary"/></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </page>
+                        <page string="Instructions &amp; Notes" name="notes">
+                            <field name="note" placeholder="Commentaires ou instructions spécifiques pour la livraison..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== Commande Graph View ==================== -->
+    <record id="view_boutique_commande_graph" model="ir.ui.view">
+        <field name="name">boutique.commande.graph</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <graph string="Évolution des Ventes" type="bar" sample="1">
+                <field name="date_commande" interval="month"/>
+                <field name="montant_ttc" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ==================== Commande Pivot View ==================== -->
+    <record id="view_boutique_commande_pivot" model="ir.ui.view">
+        <field name="name">boutique.commande.pivot</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <pivot string="Tableau de bord Ventes" sample="1">
+                <field name="client_id" type="row"/>
+                <field name="date_commande" interval="month" type="col"/>
+                <field name="montant_ttc" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ==================== Commande Search View ==================== -->
+    <record id="view_boutique_commande_search" model="ir.ui.view">
+        <field name="name">boutique.commande.search</field>
+        <field name="model">boutique.commande</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Commandes">
+                <field name="name" string="Numéro de commande"/>
+                <field name="code_suivi" string="ID de suivi"/>
+                <field name="client_id"/>
+                <separator/>
+                <filter string="Paniers en cours" name="filter_panier" domain="[('state', '=', 'panier')]"/>
+                <filter string="Validées" name="filter_valide" domain="[('state', '=', 'valide')]"/>
+                <filter string="Payées" name="filter_paye" domain="[('state', '=', 'paye')]"/>
+                <filter string="Livrées" name="filter_livre" domain="[('state', '=', 'livre')]"/>
+                <filter string="Annulées" name="filter_annule" domain="[('state', '=', 'annule')]"/>
+                <group>
+                    <filter string="Client" name="group_by_client" context="{'group_by': 'client_id'}"/>
+                    <filter string="État" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Mode de paiement" name="group_by_mode" context="{'group_by': 'mode_paiement'}"/>
+                    <filter string="Date de commande" name="group_by_date" context="{'group_by': 'date_commande'}"/>
+                </group>
+                <searchpanel>
+                    <field name="state" icon="fa-check-circle" enable_counters="1"/>
+                    <field name="mode_paiement" icon="fa-credit-card" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_boutique_commande" model="ir.actions.act_window">
+        <field name="name">Toutes les Commandes</field>
+        <field name="path">commandes</field>
+        <field name="res_model">boutique.commande</field>
+        <field name="view_mode">kanban,list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_boutique_commande_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Enregistrez votre première commande en ligne !
+            </p>
+        </field>
+    </record>
+
+    <record id="action_boutique_commande_analyse" model="ir.actions.act_window">
+        <field name="name">Tableau de bord Ventes</field>
+        <field name="path">analyse-ventes</field>
+        <field name="res_model">boutique.commande</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="search_view_id" ref="view_boutique_commande_search"/>
+    </record>
+</odoo>

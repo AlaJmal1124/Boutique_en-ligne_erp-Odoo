@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Racine avec icône moderne -->
+    <menuitem id="menu_boutique_root"
+              name="Boutique en ligne"
+              web_icon="boutique_en_ligne,static/description/icon.png"
+              sequence="10"/>
+
+    <!-- ==================== 1. Menu Catalogue (Page d'accueil de la Boutique) ==================== -->
+    <menuitem id="menu_boutique_catalogue"
+              name="Catalogue"
+              parent="menu_boutique_root"
+              sequence="10"/>
+
+    <menuitem id="menu_boutique_produit"
+              name="Produits"
+              parent="menu_boutique_catalogue"
+              action="action_boutique_produit"
+              sequence="10"/>
+
+    <menuitem id="menu_boutique_categorie"
+              name="Catégories"
+              parent="menu_boutique_catalogue"
+              action="action_boutique_categorie"
+              sequence="20"/>
+
+    <menuitem id="menu_boutique_etiquette"
+              name="Étiquettes"
+              parent="menu_boutique_catalogue"
+              action="action_boutique_etiquette"
+              sequence="30"/>
+
+    <!-- ==================== 2. Menu Commandes ==================== -->
+    <menuitem id="menu_boutique_commandes_parent"
+              name="Commandes"
+              parent="menu_boutique_root"
+              sequence="20"/>
+
+    <menuitem id="menu_boutique_commandes"
+              name="Toutes les commandes"
+              parent="menu_boutique_commandes_parent"
+              action="action_boutique_commande"
+              sequence="10"/>
+
+    <menuitem id="menu_boutique_analyse"
+              name="Analyse des Ventes"
+              parent="menu_boutique_commandes_parent"
+              action="action_boutique_commande_analyse"
+              sequence="20"/>
+
+    <!-- ==================== 3. Menu Clients ==================== -->
+    <menuitem id="menu_boutique_clients_parent"
+              name="Clients"
+              parent="menu_boutique_root"
+              sequence="30"/>
+
+    <menuitem id="menu_boutique_clients"
+              name="Clients"
+              parent="menu_boutique_clients_parent"
+              action="action_boutique_client"
+              sequence="10"/>
+
+    <!-- ==================== 4. Lien direct vers l'Application Web ==================== -->
+    <record id="action_boutique_web_storefront" model="ir.actions.act_url">
+        <field name="name">Ouvrir la Boutique Web</field>
+        <field name="url">/boutique</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_boutique_web_storefront"
+              name="🌐 Boutique Web"
+              parent="menu_boutique_root"
+              action="action_boutique_web_storefront"
+              sequence="40"/>
+</odoo>

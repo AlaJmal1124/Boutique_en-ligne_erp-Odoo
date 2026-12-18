@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_commande_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h2>Commande <span t-field="doc.name"/></h2>
+                                <p><strong>Date : </strong><span t-field="doc.date_commande"/></p>
+                                <p><strong>Mode de paiement : </strong><span t-field="doc.mode_paiement"/></p>
+                                <p><strong>Statut : </strong><span t-field="doc.state"/></p>
+                            </div>
+                            <div class="col-6 text-end">
+                                <h5>Client :</h5>
+                                <div><strong t-field="doc.client_id.partner_id.name"/></div>
+                                <div t-if="doc.client_id.partner_id.street" t-field="doc.client_id.partner_id.street"/>
+                                <div>
+                                    <span t-if="doc.client_id.partner_id.zip" t-field="doc.client_id.partner_id.zip"/>
+                                    <span t-if="doc.client_id.partner_id.city" t-field="doc.client_id.partner_id.city"/>
+                                </div>
+                                <div t-if="doc.client_id.partner_id.email" t-field="doc.client_id.partner_id.email"/>
+                                <div t-if="doc.client_id.partner_id.phone" t-field="doc.client_id.partner_id.phone"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-bordered table-sm mt-4">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Produit</th>
+                                    <th class="text-end">Prix Unitaire (TND)</th>
+                                    <th class="text-center">Quantité</th>
+                                    <th class="text-end">Remise (%)</th>
+                                    <th class="text-end">Sous-total (TND)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.ligne_ids" t-as="line">
+                                    <td><span t-field="line.produit_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.prix_unitaire"/></td>
+                                    <td class="text-center"><span t-field="line.quantite"/></td>
+                                    <td class="text-end"><span t-field="line.remise"/> %</td>
+                                    <td class="text-end"><span t-field="line.sous_total"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row justify-content-end mt-4">
+                            <div class="col-4">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Total HT :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_ht"/> TND</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>TVA (<span t-field="doc.taux_tva"/> %) :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_tva"/> TND</td>
+                                    </tr>
+                                    <tr class="table-light">
+                                        <td><strong>Total TTC :</strong></td>
+                                        <td class="text-end"><strong><span t-field="doc.montant_ttc"/> TND</strong></td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Avance demandée :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_avance_demande"/> TND</td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Avance reçue :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_avance_paye"/> TND</td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Total encaissé :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_paye"/> TND</td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Reste à encaisser :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_restant"/> TND</td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Solde prévu après avance :</strong></td>
+                                        <td class="text-end"><span t-field="doc.montant_solde_prevu"/> TND</td>
+                                    </tr>
+                                    <tr t-if="doc.montant_avance_demande > 0">
+                                        <td><strong>Mode prévu pour le solde :</strong></td>
+                                        <td class="text-end">
+                                            <span t-field="doc.mode_paiement_solde"/>
+                                            <span t-if="doc.mode_paiement_solde == 'autre' and doc.mode_paiement_solde_details">
+                                                (<span t-field="doc.mode_paiement_solde_details"/>)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div t-if="doc.note" class="mt-4">
+                            <h6>Notes :</h6>
+                            <p t-field="doc.note"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

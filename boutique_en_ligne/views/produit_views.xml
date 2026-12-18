@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== Catégorie Views ==================== -->
+    <record id="view_boutique_categorie_list" model="ir.ui.view">
+        <field name="name">boutique.categorie.list</field>
+        <field name="model">boutique.categorie</field>
+        <field name="arch" type="xml">
+            <list string="Catégories" sample="1">
+                <field name="name" string="Nom de la catégorie" class="fw-bold"/>
+                <field name="nb_produits" widget="badge" decoration-info="nb_produits > 0"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boutique_categorie_form" model="ir.ui.view">
+        <field name="name">boutique.categorie.form</field>
+        <field name="model">boutique.categorie</field>
+        <field name="arch" type="xml">
+            <form string="Catégorie">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_view_produits" type="object" icon="fa-cubes">
+                            <field name="nb_produits" widget="statinfo" string="Produits"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Nom de la catégorie" class="text-muted"/>
+                        <h1><field name="name" placeholder="Ex: Électronique, Mode, Accessoires..."/></h1>
+                    </div>
+                    <group>
+                        <field name="description" placeholder="Description de la catégorie..."/>
+                    </group>
+                    <notebook>
+                        <page string="Articles associés" name="articles">
+                            <field name="produit_ids" readonly="1">
+                                <list string="Produits">
+                                    <field name="reference" class="fw-bold"/>
+                                    <field name="name"/>
+                                    <field name="prix_unitaire" widget="monetary"/>
+                                    <field name="stock"/>
+                                    <field name="etat_stock" widget="badge" decoration-success="etat_stock == 'disponible'" decoration-warning="etat_stock == 'faible'" decoration-danger="etat_stock == 'rupture'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_boutique_categorie" model="ir.actions.act_window">
+        <field name="name">Catégories</field>
+        <field name="res_model">boutique.categorie</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première catégorie de produits !
+            </p>
+        </field>
+    </record>
+
+    <!-- ==================== Étiquette Views ==================== -->
+    <record id="view_boutique_etiquette_list" model="ir.ui.view">
+        <field name="name">boutique.etiquette.list</field>
+        <field name="model">boutique.etiquette</field>
+        <field name="arch" type="xml">
+            <list string="Étiquettes" editable="bottom">
+                <field name="name" placeholder="Ex: Nouveauté, Promo, Tendance..."/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_boutique_etiquette" model="ir.actions.act_window">
+        <field name="name">Étiquettes</field>
+        <field name="res_model">boutique.etiquette</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ==================== Produit Views ==================== -->
+    <record id="view_boutique_produit_list" model="ir.ui.view">
+        <field name="name">boutique.produit.list</field>
+        <field name="model">boutique.produit</field>
+        <field name="arch" type="xml">
+            <list string="Catalogue Produits" sample="1" decoration-danger="etat_stock == 'rupture'" decoration-warning="etat_stock == 'faible'">
+                <field name="image_128" widget="image" options="{'size': [40, 40]}" class="rounded" optional="show"/>
+                <field name="reference" class="fw-bold"/>
+                <field name="name" class="fw-bold"/>
+                <field name="categorie_id" widget="badge"/>
+                <field name="etiquette_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show"/>
+                <field name="prix_unitaire" widget="monetary" class="fw-bold text-primary"/>
+                <field name="stock" class="fw-bold"/>
+                <field name="seuil_alerte" optional="hide"/>
+                <field name="etat_stock" widget="badge" decoration-success="etat_stock == 'disponible'" decoration-warning="etat_stock == 'faible'" decoration-danger="etat_stock == 'rupture'"/>
+                <field name="quantite_vendue" optional="show"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_boutique_produit_form" model="ir.ui.view">
+        <field name="name">boutique.produit.form</field>
+        <field name="model">boutique.produit</field>
+        <field name="arch" type="xml">
+            <form string="Fiche Produit">
+                <sheet>
+                    <widget name="web_ribbon" title="En rupture" bg_color="text-bg-danger" invisible="etat_stock != 'rupture'"/>
+                    <widget name="web_ribbon" title="Stock faible" bg_color="text-bg-warning" invisible="etat_stock != 'faible'"/>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-secondary" invisible="active"/>
+                    
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_view_ventes" type="object" icon="fa-shopping-cart">
+                            <field name="quantite_vendue" widget="statinfo" string="Ventes réalisées"/>
+                        </button>
+                    </div>
+
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    
+                    <div class="oe_title">
+                        <span class="o_form_label text-muted">Référence produit</span>
+                        <h3><field name="reference" class="text-primary"/></h3>
+                        <label for="name" string="Nom du produit" class="o_form_label"/>
+                        <h1><field name="name" placeholder="Ex: Smartphone Galaxy Pro 256Go"/></h1>
+                    </div>
+
+                    <group>
+                        <group name="prix_et_classification" string="Tarification &amp; Catégorie">
+                            <field name="prix_unitaire" widget="monetary" class="oe_inline fw-bold fs-4 text-primary"/>
+                            <field name="categorie_id" placeholder="Sélectionner une catégorie..."/>
+                            <field name="etiquette_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group name="gestion_stock" string="Gestion des Stocks">
+                            <field name="stock" class="fw-bold"/>
+                            <field name="seuil_alerte"/>
+                            <field name="etat_stock" widget="badge" decoration-success="etat_stock == 'disponible'" decoration-warning="etat_stock == 'faible'" decoration-danger="etat_stock == 'rupture'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description Commerciale" name="description">
+                            <field name="description" placeholder="Description attractive et détaillée du produit visible par les clients..."/>
+                        </page>
+                        <page string="Historique des Ventes" name="ventes">
+                            <field name="ligne_ids" readonly="1">
+                                <list string="Commandes associées" default_order="id desc">
+                                    <field name="commande_id" class="fw-bold"/>
+                                    <field name="quantite"/>
+                                    <field name="prix_unitaire" widget="monetary"/>
+                                    <field name="remise"/>
+                                    <field name="sous_total" widget="monetary" class="fw-bold text-success"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'panier'" decoration-warning="state == 'valide'" decoration-success="state in ('paye', 'livre')" decoration-muted="state == 'annule'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_boutique_produit_kanban" model="ir.ui.view">
+        <field name="name">boutique.produit.kanban</field>
+        <field name="model">boutique.produit</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="prix_unitaire"/>
+                <field name="stock"/>
+                <field name="etat_stock"/>
+                <field name="categorie_id"/>
+                <field name="etiquette_ids"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record d-flex p-3 gap-3 align-items-center">
+                            <div class="o_kanban_image" style="width: 80px; height: 80px;">
+                                <field name="image_128" widget="image" options="{'size': [80, 80]}" class="rounded shadow-sm border"/>
+                            </div>
+                            <div class="oe_kanban_details d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge text-bg-light border text-muted"><field name="reference"/></span>
+                                    <field name="etat_stock" widget="badge" decoration-success="etat_stock == 'disponible'" decoration-warning="etat_stock == 'faible'" decoration-danger="etat_stock == 'rupture'"/>
+                                </div>
+                                <strong class="o_kanban_record_title fs-6 mb-1"><field name="name"/></strong>
+                                <div class="text-muted small mb-1" t-if="record.categorie_id.value">
+                                    <i class="fa fa-folder-o me-1"/><field name="categorie_id"/>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-baseline mt-auto">
+                                    <span class="fs-5 fw-bold text-primary"><field name="prix_unitaire"/> TND</span>
+                                    <span class="small text-muted">Stock : <strong><field name="stock"/></strong></span>
+                                </div>
+                                <div class="mt-1" t-if="record.etiquette_ids.raw_value">
+                                    <field name="etiquette_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_boutique_produit_search" model="ir.ui.view">
+        <field name="name">boutique.produit.search</field>
+        <field name="model">boutique.produit</field>
+        <field name="arch" type="xml">
+            <search string="Recherche Produits">
+                <field name="name" string="Article ou Référence"/>
+                <field name="reference"/>
+                <field name="categorie_id"/>
+                <separator/>
+                <filter string="Disponible" name="filter_disponible" domain="[('etat_stock', '=', 'disponible')]"/>
+                <filter string="Stock Faible" name="filter_faible" domain="[('etat_stock', '=', 'faible')]"/>
+                <filter string="En Rupture" name="filter_rupture" domain="[('etat_stock', '=', 'rupture')]"/>
+                <separator/>
+                <filter string="Archivés" name="filter_inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Catégorie" name="group_by_categorie" context="{'group_by': 'categorie_id'}"/>
+                    <filter string="État du stock" name="group_by_etat_stock" context="{'group_by': 'etat_stock'}"/>
+                </group>
+                <searchpanel>
+                    <field name="categorie_id" icon="fa-folder" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_boutique_produit" model="ir.actions.act_window">
+        <field name="name">Catalogue Produits</field>
+        <field name="path">catalogue</field>
+        <field name="res_model">boutique.produit</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_boutique_produit_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajoutez un nouveau produit à votre boutique en ligne !
+            </p>
+            <p>
+                Gérez facilement vos photos, vos tarifs, vos alertes de stock et vos ventes.
+            </p>
+        </field>
+    </record>
+</odoo>

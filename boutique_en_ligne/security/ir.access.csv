@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_boutique_categorie_user,boutique.categorie.user,boutique.categorie,base.group_user,crud,
+access_boutique_etiquette_user,boutique.etiquette.user,boutique.etiquette,base.group_user,crud,
+access_boutique_produit_user,boutique.produit.user,boutique.produit,base.group_user,crud,
+access_boutique_client_user,boutique.client.user,boutique.client,base.group_user,crud,
+access_boutique_commande_user,boutique.commande.user,boutique.commande,base.group_user,crud,
+access_boutique_commande_ligne_user,boutique.commande.ligne.user,boutique.commande.ligne,base.group_user,crud,

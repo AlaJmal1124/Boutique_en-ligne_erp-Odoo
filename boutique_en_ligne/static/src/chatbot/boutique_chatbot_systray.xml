@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="boutique_en_ligne.ChatbotSystray">
+        <div class="o_boutique_chatbot_systray position-relative d-flex align-items-center">
+            <button type="button"
+                    class="btn btn-link text-white text-decoration-none d-flex align-items-center gap-1 px-2"
+                    t-on-click="() => this.toggle()"
+                    title="Assistant Chatbot Boutique">
+                <i class="fa fa-comments"/>
+                <span class="d-none d-md-inline">Assistant</span>
+            </button>
+
+            <div t-if="this.state.open" class="o_boutique_chatbot_popover card shadow-lg border-0">
+                <div class="card-header text-white d-flex justify-content-between align-items-center py-2 px-3"
+                     style="background: linear-gradient(135deg, #4f46e5, #6c5ce7);">
+                    <span class="fw-bold">🤖 Assistant Boutique Odoo</span>
+                    <button type="button" class="btn-close btn-close-white btn-sm" t-on-click="() => this.toggle()"/>
+                </div>
+
+                <div class="card-body o_boutique_chatbot_body p-2 d-flex flex-column gap-2">
+                    <t t-foreach="this.state.messages" t-as="m" t-key="m_index">
+                        <div t-attf-class="o_boutique_chat_msg p-2 rounded {{ m.sender === 'user' ? 'align-self-end bg-primary text-white' : 'align-self-start bg-light text-dark border' }}"
+                             style="max-width: 88%; white-space: pre-line; font-size: 13px;">
+                            <t t-out="m.text"/>
+                        </div>
+                    </t>
+                    <div t-if="this.state.loading" class="text-muted small fst-italic">Réflexion en cours...</div>
+                </div>
+
+                <div class="px-2 py-1 border-top d-flex gap-1 flex-wrap bg-white">
+                    <t t-foreach="this.state.suggestions" t-as="sug" t-key="sug_index">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary py-0 px-2"
+                                style="font-size: 11px;"
+                                t-on-click="() => this.sendMessage(sug)">
+                            <t t-out="sug"/>
+                        </button>
+                    </t>
+                </div>
+
+                <form class="card-footer p-2 bg-white d-flex gap-1" t-on-submit="(ev) => this.onSubmit(ev)">
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           placeholder="Question (produit, stock, CMD/...)..."
+                           t-model="this.state.input"/>
+                    <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
+                </form>
+            </div>
+        </div>
+    </t>
+</templates>
